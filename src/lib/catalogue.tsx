@@ -72,7 +72,7 @@ export function useContent() {
       block,
       text,
       flag: (key: string) => text(key).toLowerCase() === "true",
-      businessName: text("business_name") || "Ayudhas",
+      businessName: text("business_name") || "Dhanvitha Homefoods",
       whatsapp: text("whatsapp_number"),
     };
   }, [data]);

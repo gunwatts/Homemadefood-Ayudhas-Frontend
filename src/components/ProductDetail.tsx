@@ -6,6 +6,7 @@ import { MAX_LINE_QTY, useCart } from "@/lib/cart";
 import { useCatalogue, useContent, useProduct } from "@/lib/catalogue";
 import { formatPaise } from "@/lib/format";
 import type { Product } from "@/lib/types";
+import { aliasesFor } from "@/lib/seo";
 import { productEnquiryText, waLink } from "@/lib/whatsapp";
 import { CallbackForm } from "./CallbackForm";
 import { IconCheck, IconInfo, IconPhone, IconTruck, IconWhatsApp } from "./Icons";
@@ -121,6 +122,9 @@ function ProductView({ product }: { product: Product }) {
         <div>
           {product.category_name && <p className="eyebrow">{product.category_name}</p>}
           <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">{product.name}</h1>
+          {aliasesFor(product.slug).length > 0 && (
+            <p className="mt-2 text-sm text-muted">Also known as: {aliasesFor(product.slug).join(", ")}</p>
+          )}
           {product.short_description && <p className="mt-3 text-lg text-muted">{product.short_description}</p>}
 
           <div className="card mt-6 p-5">

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
 import { ProductDetail } from "@/components/ProductDetail";
 import { SNAPSHOT } from "@/lib/snapshot";
-import { BASE_PATH, SITE_URL } from "@/lib/config";
+import { absUrl, aliasesFor, breadcrumbJsonLd, productJsonLd, SEO } from "@/lib/seo";
+import { priceRange } from "@/lib/format";
 
 // Static export: one HTML page per product in the build snapshot. Products added later
 // are served by /product/?slug=… until the next site build.
 export const dynamicParams = false;
-
-const BRAND = "Dhanvitha Homefoods";
 
 export function generateStaticParams() {
   const slugs = SNAPSHOT.products.map((p) => ({ slug: p.slug }));
@@ -17,52 +17,48 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const p = SNAPSHOT.products.find((x) => x.slug === slug);
-  if (!p) return { title: "Product" };
+  if (!p) return { title: "Product", robots: { index: false } };
 
-  const url = `${SITE_URL}${BASE_PATH}/products/${p.slug}/`;
-  const base = (p.short_description || p.description || "").slice(0, 120).trim();
-  const description =
-    `${p.name} by ${BRAND} – homemade Andhra & Telugu food from Godavari. ` +
-    (base ? `${base} ` : "") +
-    `Order on WhatsApp.`;
+  const url = absUrl(`/products/${p.slug}/`);
+  const kind = p.category_name ? p.category_name.toLowerCase() : "food";
+  const names = [p.name, ...aliasesFor(p.slug).filter((a) => /^[\x20-\x7E]+$/.test(a)).slice(0, 2)].join(", ");
+  const price = priceRange(p.variants.map((v) => v.price_paise));
+  const summary = (p.short_description || p.description || "").replace(/\s+/g, " ").trim();
+  const description = (
+    `${names} – home-made Andhra ${kind} from ${SEO.nearTown}, ${SEO.district}. ` +
+    (summary ? `${summary} ` : "") +
+    (price ? `${price} per pack. ` : "") +
+    `Order on WhatsApp.`
+  ).slice(0, 300);
+  const title = `${p.name} – Home-made Andhra ${p.category_name ?? "Food"}, ${SEO.nearTown}`;
+  const image = p.images[0]?.url;
 
   return {
-    // The layout template appends " | Dhanvitha Homefoods"
-    title: `${p.name} – Homemade Andhra Telugu Food`,
-    description: description.slice(0, 300),
+    title,
+    description,
+    keywords: [p.name, ...aliasesFor(p.slug), `${p.name} ${SEO.nearTown}`, `home made ${p.name}`, SEO.brand],
     alternates: { canonical: url },
-    openGraph: {
-      title: `${p.name} | ${BRAND}`,
-      description: p.short_description || description,
-      url,
-      type: "website",
-      images: p.images[0] ? [p.images[0].url] : undefined,
-    },
+    openGraph: { title: `${p.name} | ${SEO.brand}`, description, url, type: "website", images: image ? [image] : undefined },
+    twitter: { card: image ? "summary_large_image" : "summary", title: `${p.name} | ${SEO.brand}`, description },
   };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = SNAPSHOT.products.find((x) => x.slug === slug);
-
-  const jsonLd = p && {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: p.name,
-    description: p.short_description || p.description,
-    image: p.images.map((i) => i.url),
-    category: p.category_name ?? undefined,
-    brand: { "@type": "Brand", name: BRAND },
-    url: `${SITE_URL}${BASE_PATH}/products/${p.slug}/`,
-  };
-
   return (
     <>
-      {jsonLd && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-        />
+      {p && (
+        <>
+          <JsonLd data={productJsonLd(p)} />
+          <JsonLd
+            data={breadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Products", path: "/products/" },
+              { name: p.name, path: `/products/${p.slug}/` },
+            ])}
+          />
+        </>
       )}
       <ProductDetail slug={slug} />
     </>

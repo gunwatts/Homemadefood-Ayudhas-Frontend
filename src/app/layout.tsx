@@ -1,47 +1,53 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import type { ReactNode } from "react";
+import { JsonLd } from "@/components/JsonLd";
 import { Providers } from "@/components/Providers";
 import { PublicShell } from "@/components/PublicShell";
-import { SNAPSHOT } from "@/lib/snapshot";
-import { asset, BASE_PATH, SITE_URL } from "@/lib/config";
+import { asset } from "@/lib/config";
+import { businessJsonLd, placeText, SEO, SITE_ROOT, websiteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
-const name = "Dhanvitha Homefoods";
-const title = `${name} – Homemade Andhra Pickles & Telugu Sweets`;
+const title = `${SEO.brand} – Home-made Andhra Pickles & Telugu Sweets, ${SEO.nearTown}`;
 const description =
-  `${name} – homemade Andhra pickles, Telugu sweets and traditional Godavari foods. ` +
-  `Browse our catalogue and order on WhatsApp.`;
-const siteUrl = `${SITE_URL}${BASE_PATH}/`;
+  `${SEO.brand}: home-made village pickles (avakaya, gongura, tomato), Telugu sweets and podis from ` +
+  `${placeText()}. See photos, packs and prices, then order on WhatsApp.`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: { default: title, template: `%s | ${name}` },
+  metadataBase: new URL(`${SITE_ROOT}/`),
+  title: { default: title, template: `%s | ${SEO.brand}` },
   description,
+  applicationName: SEO.brand,
   keywords: [
-    "Dhanvitha Homefoods",
-    "homemade pickles",
+    SEO.brand,
     "home made pickles",
+    "homemade pickles Bhimavaram",
+    "village made pickles",
     "Andhra pickles",
-    "Telugu sweets",
-    "Godavari foods",
     "Godavari pickles",
+    "avakaya pickle",
+    "gongura pickle",
+    "Telugu sweets",
+    "ariselu",
+    "sunnundalu",
     "Andhra home foods",
-    "traditional Telugu foods",
+    "West Godavari home foods",
+    "ఆవకాయ పచ్చడి",
+    "గోంగూర పచ్చడి",
+    "ఇంటి పచ్చళ్ళు",
   ],
   alternates: { canonical: "./" },
-  robots: { index: true, follow: true },
-  icons: { icon: asset("/favicon.svg") },
-  openGraph: {
-    type: "website",
-    siteName: name,
-    locale: "en_IN",
-    title,
-    description,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   },
+  icons: { icon: asset("/favicon.svg") },
+  openGraph: { type: "website", siteName: SEO.brand, locale: "en_IN", title, description },
+  twitter: { card: "summary_large_image", title, description },
   formatDetection: { telephone: false },
 };
 
@@ -51,27 +57,12 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Store",
-  name,
-  description,
-  url: siteUrl,
-  image: `${siteUrl}favicon.svg`,
-  areaServed: "India",
-  // Uncomment and fill in your real details:
-  // telephone: "+91XXXXXXXXXX",
-  // sameAs: ["https://instagram.com/yourpage"],
-};
-
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-IN" className={`${fraunces.variable} ${inter.variable}`}>
       <body>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <JsonLd data={businessJsonLd()} />
+        <JsonLd data={websiteJsonLd()} />
         <Providers>
           <PublicShell>{children}</PublicShell>
         </Providers>

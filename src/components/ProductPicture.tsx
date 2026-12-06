@@ -26,7 +26,7 @@ export function ProductPicture({
   const img = product.images[index];
   const [failed, setFailed] = useState(false);
   const src = img && !failed ? img.url : placeholderFor(product.category_slug);
-  const alt = img && !failed ? img.alt || product.name : `${product.name} (illustration – photo coming soon)`;
+  const alt = img && !failed ? img.alt || `${product.name} – home-made by Dhanvitha Homefoods, Bhimavaram, Andhra Pradesh` : `${product.name} (illustration – photo coming soon)`;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img

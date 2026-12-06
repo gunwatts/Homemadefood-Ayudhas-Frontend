@@ -28,7 +28,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: p.updated_at,
     priority: 0.8,
     changeFrequency: "weekly" as const,
-    images: p.images.map((i) => i.url),
   }));
 
   return [...pages, ...products];

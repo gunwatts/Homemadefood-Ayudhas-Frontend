@@ -10,15 +10,38 @@ import "./globals.css";
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
-const name = SNAPSHOT.content.business_name?.body || "Ayudhas";
-const tagline = SNAPSHOT.content.tagline?.body || "Home-made sweets & pickles";
+const name = "Dhanvitha Homefoods";
+const title = `${name} – Homemade Andhra Pickles & Telugu Sweets`;
+const description =
+  `${name} – homemade Andhra pickles, Telugu sweets and traditional Godavari foods. ` +
+  `Browse our catalogue and order on WhatsApp.`;
+const siteUrl = `${SITE_URL}${BASE_PATH}/`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(`${SITE_URL}${BASE_PATH}/`),
-  title: { default: `${name} – ${tagline}`, template: `%s | ${name}` },
-  description: `${tagline}. Browse the catalogue and send an order request – we confirm availability, delivery and charges with you on WhatsApp.`,
+  metadataBase: new URL(siteUrl),
+  title: { default: title, template: `%s | ${name}` },
+  description,
+  keywords: [
+    "Dhanvitha Homefoods",
+    "homemade pickles",
+    "home made pickles",
+    "Andhra pickles",
+    "Telugu sweets",
+    "Godavari foods",
+    "Godavari pickles",
+    "Andhra home foods",
+    "traditional Telugu foods",
+  ],
+  alternates: { canonical: "./" },
+  robots: { index: true, follow: true },
   icons: { icon: asset("/favicon.svg") },
-  openGraph: { type: "website", siteName: name, locale: "en_IN" },
+  openGraph: {
+    type: "website",
+    siteName: name,
+    locale: "en_IN",
+    title,
+    description,
+  },
   formatDetection: { telephone: false },
 };
 
@@ -28,10 +51,27 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Store",
+  name,
+  description,
+  url: siteUrl,
+  image: `${siteUrl}favicon.svg`,
+  areaServed: "India",
+  // Uncomment and fill in your real details:
+  // telephone: "+91XXXXXXXXXX",
+  // sameAs: ["https://instagram.com/yourpage"],
+};
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-IN" className={`${fraunces.variable} ${inter.variable}`}>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <Providers>
           <PublicShell>{children}</PublicShell>
         </Providers>
